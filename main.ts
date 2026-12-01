@@ -9,7 +9,7 @@
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -48,6 +48,10 @@ function run(): void {
   }
   try {
     writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
+    // A one-line receipt for a local run: the grader keeps a run's output
+    // from you, so this is where you see the hand-in actually landed.
+    const dossierBytes = statSync(join(out, 'dossier.json')).size;
+    console.log(`main.ts: wrote ${join(out, 'dossier.json')} (${dossierBytes.toLocaleString('en-US')} bytes)`);
   } catch (err) {
     if (!(err instanceof DossierError)) throw err;
     // buildDossier stops at its first refusal; print every one, each path with
